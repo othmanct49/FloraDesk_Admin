@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FloraDesk : gestion de l'inventaire et météo de la pépinière.">
+  <title>FloraDesk · Registre de la pépinière</title>
+
+  <!-- Polices -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Icônes -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/output.css">
+</head>
+
+<body class="flex min-h-screen flex-col">
+
+  <!-- Lien d'évitement -->
+  <a href="#inventaire"
+     class="sr-only rounded-lg bg-leaf-800 px-4 py-2 text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-4 focus:z-50">
+    Aller à l'inventaire
+  </a>
+
+
+  <!-- ========== MÉTÉO ========== -->
+  <section id="weather" data-weather="heat" aria-label="Météo de la pépinière"
+           class="group/weather bg-leaf-900 text-[0.8125rem] text-leaf-200">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3 md:px-6">
+
+      <!-- Choix de la ville -->
+      <form id="weather-form" role="search" aria-label="Choisir une ville"
+            class="flex w-full items-center gap-2 md:w-auto">
+
+        <label class="flex min-h-9 items-center gap-2 rounded-lg bg-leaf-800 px-3 focus-within:ring-2 focus-within:ring-leaf-300">
+          <i class="ti ti-map-pin" aria-hidden="true"></i>
+          <span class="sr-only">Ville de la pépinière</span>
+          <select id="city-select" name="city" class="bg-transparent text-leaf-50 outline-none">
+            <option value="Rabat">Rabat</option>
+            <option value="Casablanca">Casablanca</option>
+            <option value="Agadir" selected>Agadir</option>
+            <option value="Marrakech">Marrakech</option>
+            <option value="Meknès">Meknès</option>
+            <option value="Safi">Safi</option>
+            <option value="Youssoufia">Youssoufia</option>
+            <option value="Nador">Nador</option>
+          </select>
+        </label>
+
+        <label class="flex min-h-9 flex-1 items-center gap-2 rounded-lg border border-leaf-700 px-3 focus-within:ring-2 focus-within:ring-leaf-300 md:w-44 md:flex-none">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <span class="sr-only">Rechercher une autre ville</span>
+          <input type="search" id="city-input" name="cityQuery" placeholder="Autre ville…" autocomplete="off"
+                 class="w-full min-w-0 bg-transparent text-leaf-50 outline-none placeholder:text-leaf-300">
+        </label>
+
+        <button type="submit" aria-label="Afficher la météo de cette ville"
+                class="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-leaf-700 px-3 hover:bg-leaf-800">
+          <i class="ti ti-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+
+      <!-- Données météo -->
+      <div id="weather-data" aria-live="polite"
+           class="flex w-full flex-wrap items-center gap-x-4 gap-y-2 tabular-nums md:w-auto md:flex-1">
+
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-temperature text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Température :</span>
+          <span id="weather-temp">....</span>°C
+        </span>
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-wind text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Vent :</span>
+          <span id="weather-wind"> ....</span> km/h
+        </span>
+        <span class="inline-flex items-center gap-1 text-leaf-50">
+          <i class="ti ti-umbrella text-base text-leaf-300" aria-hidden="true"></i>
+          <span class="sr-only">Précipitations :</span>
+          <span id="weather-rain">....</span> mm
+        </span>
+
+        <!-- Conseil -->
+        <p id="weather-advice"
+           class="w-full rounded-full bg-leaf-800 px-3 py-1 text-leaf-50 md:ml-auto md:w-auto
+                  group-data-[weather=heat]/weather:bg-heat group-data-[weather=heat]/weather:text-heat-ink
+                  group-data-[weather=rain]/weather:bg-rain group-data-[weather=rain]/weather:text-rain-ink
+                  group-data-[weather=cold]/weather:bg-cold group-data-[weather=cold]/weather:text-rain-ink">
+          Forte chaleur : surveiller l'hydratation
+        </p>
+      </div>
+
+      
+
+      <!-- Erreur météo -->
+      <p id="weather-error" role="alert" hidden
+         class="flex w-full items-center gap-2 rounded-lg bg-danger-bg px-3 py-1 text-danger">
+        <i class="ti ti-cloud-off" aria-hidden="true"></i>
+        <span id="weather-error-text">Ville introuvable. Vérifiez l'orthographe.</span>
+      </p>
+    </div>
+  </section>
+
+
+  <!-- ========== EN-TÊTE ========== -->
+  <header class="mx-auto flex w-full max-w-6xl flex-col gap-4 border-b border-line-strong px-4 pt-6 pb-4 md:px-6 lg:flex-row lg:items-end">
+
+    <!-- Logo -->
+    <div>
+      <h1 class="font-serif text-[2rem] leading-tight md:text-4xl">
+        Flora<em class="text-leaf-700">Desk</em>
+      </h1>
+      <p class="text-xs tracking-widest text-ink-soft">Registre de la pépinière</p>
+    </div>
+     <!-- <button id="plusdes" > plus</button> -->
+
+    <!-- KPIs -->
+    <dl aria-live="polite" class="grid grid-cols-3 gap-3 lg:ml-auto lg:flex lg:gap-8">
+      
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Espèces</dt>
+        <dd id="kpi-references" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">....</dd>
+      </div>
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Unités en stock</dt>
+        <dd id="kpi-quantity" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">....</dd>
+      </div>
+      <div class="flex flex-col-reverse">
+        <dt class="text-xs text-ink-soft">Valeur du stock</dt>
+        <dd class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">
+          <span id="kpi-value">....</span>
+          <abbr title="Dirhams" class="text-[0.8em] no-underline">DH</abbr>
+        </dd>
+      </div>
+    </dl>
+
+    <!-- Bouton ajouter -->
+    <button type="button" id="btn-add-plant" class="btn btn-primary w-full lg:w-auto">
+      <i class="ti ti-plus" aria-hidden="true"></i>
+      Nouvelle plante
+    </button>
+  </header>
+
+
+  <!-- ========== CONTENU ========== -->
+  <main id="inventaire" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-8 md:px-6">
+
+    <!-- Barre d'outils -->
+    <div class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_15rem]">
+
+      <!-- ========== RECHERCHE ========== -->
+      <div id="search-box">
+        <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
+          <span class="sr-only">Rechercher une plante</span>
+          <i class="ti ti-search text-ink-muted" aria-hidden="true"></i>
+          <input type="search" id="search-input" placeholder="Nom commun ou scientifique (Mentha…)" autocomplete="off"
+                 class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-muted">
+        </label>
+      </div>
+
+      <!-- ========== TRI ========== -->
+      <div id="sort-box">
+        <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
+          <span class="text-[0.8125rem] text-ink-soft">Trier</span>
+          <select id="sort-select" class="min-w-0 flex-1 bg-transparent outline-none">
+            <option value="_sort=name&_order=asc">Nom A → Z</option>
+            <option value="_sort=name&_order=desc">Nom Z → A</option>
+            <option value="_sort=price&_order=asc">Prix croissant</option>
+            <option value="_sort=price&_order=desc">Prix décroissant</option>
+            <option value="_sort=quantity&_order=asc">Quantité croissante</option>
+            <option value="_sort=quantity&_order=desc">Quantité décroissante</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- ========== FILTRE ========== -->
+      <div id="filter-box" class="min-w-0 md:col-span-2">
+        <fieldset id="category-filter" class="relative flex min-w-0 gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+          <legend class="sr-only">Filtrer par catégorie</legend>
+
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Toutes" checked class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Toutes</span>
+          </label>
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Plante d'intérieur" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Intérieur</span>
+          </label>
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Aromatique" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Aromatique</span>
+          </label>
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Arbre fruitier" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Fruitier</span>
+          </label>
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Succulente" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Succulente</span>
+          </label>
+          <label class="shrink-0">
+            <input type="radio" name="category" value="Plante ornementale" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Ornementale</span>
+          </label>
+        </fieldset>
+      </div>
+    </div>
+
+
+    <!-- ========== INVENTAIRE ========== -->
+    <section aria-labelledby="inventory-title">
+
+      <!-- Titre + compteur -->
+      <div class="mb-3 flex items-baseline justify-between">
+        <h2 id="inventory-title" class="font-serif text-xl">Inventaire</h2>
+      </div>
+
+      <!-- Grille -->
+      <ul id="plant-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+
+      </ul>
+    </section>
+  </main>
+
+
+  <!-- ========== PIED DE PAGE ========== -->
+  <footer class="border-t border-line py-4 text-[0.8125rem] text-ink-soft">
+    <div class="mx-auto max-w-6xl px-4 md:px-6">
+      <p>FloraDesk · Pépinière · Données météo : <a href="https://www.meteosource.com/" target="_blank" rel="noopener" class="underline">Meteosource</a></p>
+    </div>
+  </footer>
+
+
+  <!-- ========== MODALE AJOUT / MODIFICATION ========== -->
+  <dialog id="plant-dialog" aria-labelledby="plant-dialog-title"
+          class="m-auto max-h-[calc(100vh-2rem)] w-[min(100%-2rem,520px)] rounded rounded-[20px] border  bg-white p-6 text-ink backdrop:bg-white/75">
+    <form id="plant-form" method="dialog" novalidate class="flex flex-col gap-3">
+
+      <!-- Titre + fermer -->
+      <div class="mb-1 flex items-center justify-between">
+        <h2 id="plant-dialog-title" class="font-serif text-[1.375rem]">Nouvelle plante</h2>
+        <button type="button" id="btn-close-dialog" class="btn-icon" aria-label="Fermer la fenêtre">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- id -->
+      <input type="hidden" id="plant-id" name="id">
+
+      <!-- name -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-name" class="form-label">Nom commun <span class="text-danger" aria-hidden="true">*</span></label>
+        <input type="text" id="plant-name" name="name" required aria-describedby="plant-name-error" placeholder="Romarin" class="form-input">
+        <p id="plant-name-error" class="form-error"></p>
+      </div>
+
+      <!-- scientificName -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-latin" class="form-label">Nom scientifique</label>
+        <input type="text" id="plant-scientificName" name="scientificName" aria-describedby="plant-latin-error" placeholder="Salvia rosmarinus" class="form-input">
+        <p id="plant-scientificName-error" class="form-error"></p>
+      </div>
+
+      <!-- category -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-category" class="form-label">Catégorie <span class="text-danger" aria-hidden="true">*</span></label>
+        <select id="plant-category" name="category" required aria-describedby="plant-category-error" class="form-input">
+          <option value="">Choisir…</option>
+          <option>Plante d'intérieur</option>
+          <option>Aromatique</option>
+          <option>Arbre fruitier</option>
+          <option>Succulente</option>
+          <option>Plante ornementale</option>
+        </select>
+        <p id="plant-category-error" class="form-error"></p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <!-- exposition -->
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-exposition" class="form-label">Exposition <span class="text-danger" aria-hidden="true">*</span></label>
+          <select id="plant-exposition" name="exposition" required aria-describedby="plant-exposition-error" class="form-input">
+            <option value="">Choisir…</option>
+            <option>Plein soleil</option>
+            <option>Mi-ombre</option>
+            <option>Ombre</option>
+            <option>Lumière indirecte</option>
+          </select>
+          <p id="plant-exposition-error" class="form-error"></p>
+        </div>
+
+        <!-- watering -->
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-watering" class="form-label">Arrosage <span class="text-danger" aria-hidden="true">*</span></label>
+          <select id="plant-watering" name="watering" required aria-describedby="plant-watering-error" class="form-input">
+            <option value="">Choisir…</option>
+            <option>Faible</option>
+            <option>Modéré</option>
+            <option>Fréquent</option>
+          </select>
+          <p id="plant-watering-error" class="form-error"></p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <!-- quantity -->
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-qty" class="form-label">Quantité <span class="text-danger" aria-hidden="true">*</span></label>
+          <input type="text" inputmode="numeric" id="plant-qty" name="quantity" required aria-describedby="plant-qty-error" placeholder="20" class="form-input">
+          <p id="plant-qty-error" class="form-error"></p>
+        </div>
+
+        <!-- price -->
+        <div class="form-field flex flex-col gap-1">
+          <label for="plant-price" class="form-label">Prix unitaire (DH) <span class="text-danger" aria-hidden="true">*</span></label>
+          <input type="text" inputmode="decimal" id="plant-price" name="price" required aria-describedby="plant-price-error" placeholder="35.50" class="form-input">
+          <p id="plant-price-error" class="form-error"></p>
+        </div>
+      </div>
+
+      <!-- image -->
+      <div class="form-field flex flex-col gap-1">
+        <label for="plant-image" class="form-label">URL de l'image <span class="text-ink-muted">(optionnel)</span></label>
+        <input type="url" id="plant-image" name="image" aria-describedby="plant-image-error" placeholder="https://exemple.com/romarin.jpg" class="form-input">
+        <p id="plant-image-error" class="form-error"></p>
+      </div>
+
+      <p class="text-xs text-ink-muted"><span aria-hidden="true">*</span> Champs obligatoires</p>
+
+      <!-- Boutons -->
+      <div class="mt-3 flex justify-end gap-2">
+        <button type="button" id="btn-cancel-dialog" class="btn btn-secondary  ">Annuler</button>
+        <button type="submit" data-id="submit-plant"  id="submitBtn" disabled class="btn btn-primary  disabled:cursor-not-allowed disabled:opacity-50">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <!-- ========== MODALE SUPPRESSION ========== -->
+  <dialog id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text"
+          class="m-auto w-[min(100%-2rem,380px)] rounded rounded-4 border border-ink-muted bg-white p-6 text-center text-ink backdrop:bg-white/55">
+    <i class="ti ti-trash text-[2rem] text-danger" aria-hidden="true"></i>
+    <h2 id="confirm-title" class="mt-2 font-serif text-[1.375rem]">Retirer <span id="confirm-plant-name">le Figuier</span> ?</h2>
+    <p id="confirm-text" class="mt-1 text-sm text-ink-soft">Cette fiche sera supprimée du registre.</p>
+    <div class="mt-6 flex justify-center gap-2">
+      <button type="button" id="btn-cancel-delete" class="btn btn-secondary">Annuler</button>
+      <button type="button" id="btn-confirm-delete" class="btn btn-danger">Supprimer</button>
+    </div>
+  </dialog>
+
+
+
+
+       <script type="module" src="./js/main.js"></script>
+   
+</body>
+</html>
