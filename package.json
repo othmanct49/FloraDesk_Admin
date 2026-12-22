@@ -4,8 +4,8 @@
   "description": "FloraDesk : gestion de l'inventaire et météo de la pépinière (Vanilla JS + Tailwind CSS).",
   "private": true,
   "scripts": {
-    "dev": "tailwindcss -i ./src/input.css -o ./css/output.css --watch",
-    "build": "tailwindcss -i ./src/input.css -o ./css/output.css --minify" , 
+    "dev": "tailwindcss -i ./css/input.css -o ./css/output.css --watch",
+    "build": "tailwindcss -i ./css/input.css -o ./css/output.css --minify" , 
     "api": "json-server --watch db.json --port 3000"
   },
   "devDependencies": {
