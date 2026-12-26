@@ -2,8 +2,10 @@
 require 'config.php'; 
 require 'src/plantes.php';
 require 'includes/header.php';
+require 'src/categories.php';
 
-$plantes =getAllPlantes($pdo);
+$plantes =getAllPlantes($pdo , $_GET["category"] ?? "" , $_GET["search"] ?? "" );
+$categories =getAllcategorie($pdo);
 ?>
 <header class="mx-auto flex w-full max-w-6xl flex-col gap-4 border-b border-line-strong px-4 pt-6 pb-4 md:px-6 lg:flex-row lg:items-end">
 
@@ -45,66 +47,47 @@ $plantes =getAllPlantes($pdo);
     <main id="inventaire" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-8 md:px-6">
 
     <!-- Barre d'outils -->
+      <form method="GET" action="index.php">
     <div class="mb-6 grid grid-cols-1 gap-3 md:grid-cols-[1fr_15rem]">
 
       <!-- ========== RECHERCHE ========== -->
+      
       <div id="search-box">
         <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
           <span class="sr-only">Rechercher une plante</span>
           <i class="ti ti-search text-ink-muted" aria-hidden="true"></i>
-          <input type="search" id="search-input" placeholder="Nom commun ou scientifique (Mentha…)" autocomplete="off"
+          <input type="search" name="search" <?php if ( $_GET["search"] ) { echo 'value="' . $_GET["search"] .'"';} ?> " id="search-input" placeholder="Nom commun ou scientifique (Mentha…)" autocomplete="off"
                  class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-muted">
         </label>
       </div>
 
-      <!-- ========== TRI ========== -->
-      <div id="sort-box">
-        <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
-          <span class="text-[0.8125rem] text-ink-soft">Trier</span>
-          <select id="sort-select" class="min-w-0 flex-1 bg-transparent outline-none">
-            <option value="_sort=name&_order=asc">Nom A → Z</option>
-            <option value="_sort=name&_order=desc">Nom Z → A</option>
-            <option value="_sort=price&_order=asc">Prix croissant</option>
-            <option value="_sort=price&_order=desc">Prix décroissant</option>
-            <option value="_sort=quantity&_order=asc">Quantité croissante</option>
-            <option value="_sort=quantity&_order=desc">Quantité décroissante</option>
-          </select>
-        </label>
-      </div>
+
 
       <!-- ========== FILTRE ========== -->
       <div id="filter-box" class="min-w-0 md:col-span-2">
         <fieldset id="category-filter" class="relative flex min-w-0 gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
           <legend class="sr-only">Filtrer par catégorie</legend>
-
+         
           <label class="shrink-0">
-            <input type="radio" name="category" value="Toutes" checked class="peer sr-only">
+            <input type="radio" name="category" value="" <?= $_GET["category"] ? "" : "checked"  ?> class="peer sr-only">
             <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Toutes</span>
           </label>
+           <?php foreach($categories as $categorie ): ?>
           <label class="shrink-0">
-            <input type="radio" name="category" value="Plante d'intérieur" class="peer sr-only">
-            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Intérieur</span>
+            <input type="radio" name="category" <?php if($_GET["category"] == $categorie["id"] )
+                { 
+                    echo "checked";
+                    } ?> value="<?= htmlspecialchars($categorie["id"]) ?>" class="peer sr-only">
+            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45"><?= htmlspecialchars($categorie["nom_de_categorie"]) ?></span>
           </label>
-          <label class="shrink-0">
-            <input type="radio" name="category" value="Aromatique" class="peer sr-only">
-            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Aromatique</span>
-          </label>
-          <label class="shrink-0">
-            <input type="radio" name="category" value="Arbre fruitier" class="peer sr-only">
-            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Fruitier</span>
-          </label>
-          <label class="shrink-0">
-            <input type="radio" name="category" value="Succulente" class="peer sr-only">
-            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Succulente</span>
-          </label>
-          <label class="shrink-0">
-            <input type="radio" name="category" value="Plante ornementale" class="peer sr-only">
-            <span class="inline-block cursor-pointer rounded-full border border-line-strong px-4 py-1 whitespace-nowrap transition hover:bg-leaf-50 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:ring-3 peer-focus-visible:ring-leaf-700/45">Ornementale</span>
-          </label>
+          <?php endforeach;?>
         </fieldset>
       </div>
     </div>
-
+    
+    
+    <button> submit</button>
+</form>
 
     <!-- ========== INVENTAIRE ========== -->
     <section aria-labelledby="inventory-title">
@@ -122,7 +105,7 @@ $plantes =getAllPlantes($pdo);
             $critique = $plant['stock'] <= $plant["seuil_alerte"];
             $stock_normal = $plant["stock"] >= $plant["seuil_alerte"];
             if ($epuise) {
-                $bg = "bg-white-50";
+                $bg = "bg-gray-100";
             } elseif ($critique) {
                 $bg = "bg-yellow-50";
             } else {
