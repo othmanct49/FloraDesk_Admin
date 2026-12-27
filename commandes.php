@@ -4,7 +4,7 @@ require 'src/command.php';
 require 'includes/header.php';
 $commande = getAllComand($pdo)
 ?>
-<div class="overflow-x-auto rounded-lg border border-line-strong bg-white">
+<div class="overflow-x-auto rounded-lg border border-line-strong bg-white ">
 <table class="w-full text-left text-sm" >
     <thead class="bg-leaf-50 text-xs tracking-wider text-ink-soft uppercase" >
     <tr>
@@ -16,15 +16,15 @@ $commande = getAllComand($pdo)
         <th class="px-4 py-3" > Détail </th>
 </tr>
     </thead>
-    <tbody>
+    <tbody class="divide-y divide-line" >
         <?php foreach($commande as $cmd): ?>
-         <tr>
-            <td> <?= htmlspecialchars($cmd['id']) ?> </td>
-            <td> <?= htmlspecialchars($cmd['nom']) ?> </td>
-            <td> <?= htmlspecialchars($cmd['date_commande']) ?> </td>
-            <td> <?= htmlspecialchars($cmd['status_commande']) ?> </td>
-            <td> <?= htmlspecialchars($cmd['total']) ?> </td>
-          <td> <a href="commandedetails.php?id=<?= htmlspecialchars($cmd['id']) ?>">Détail</a> </td>
+         <tr class="transition hover:bg-leaf-50/50" >
+            <td class="px-4 py-3 font-medium tabular-nums" > <?= htmlspecialchars($cmd['id']) ?> </td>
+            <td class="px-4 py-3"> <?= htmlspecialchars($cmd['nom']) ?> </td>
+            <td class="px-4 py-3 tabular-nums text-ink-soft"> <?= htmlspecialchars($cmd['date_commande']) ?> </td>
+            <td class="px-4 py-3"> <?= htmlspecialchars($cmd['status_commande']) ?> </td>
+            <td >  <?= htmlspecialchars($cmd['total']) ?> </td>
+          <td class="inline-flex items-center gap-1 text-leaf-700 hover:underline" > <a href="commandedetails.php?id=<?= htmlspecialchars($cmd['id']) ?>">Détail</a> </td>
         </tr>
         <?php endforeach; ?>
         </tbody>
