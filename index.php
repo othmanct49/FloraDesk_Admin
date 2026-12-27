@@ -161,9 +161,12 @@ $categories =getAllcategorie($pdo);
       </p>
 
       <div class="flex gap-1">
-        <button type="button" class="btn-icon" data-action="edit" data-id="1" aria-label="Modifier Menthe Poivrée">
+        <form method="GET" action="modifier.php">
+            <input value="<?= htmlspecialchars($plant["id"])?>" hidden name="idmodefy" >
+        <button  class="btn-icon" data-action="edit" data-id="1" aria-label="Modifier Menthe Poivrée">
           <i class="ti ti-edit" aria-hidden="true"></i>
         </button>
+        </form>
         <button type="button" class="btn-icon btn-icon-danger" data-action="delete" data-id="1" aria-label="Supprimer Menthe Poivrée">
           <i class="ti ti-trash" aria-hidden="true"></i>
         </button>
