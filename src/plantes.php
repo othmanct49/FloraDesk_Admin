@@ -22,3 +22,8 @@ function getAllPlantes($pdo , $felter = "" , $serch = "" ){
    $plantes = $query->fetchAll();
    return $plantes;
 }
+
+function ajoutPlantes($pdo , $nom , $categorie ,  $prix , $stock , $seuil_alerte , $image_plant ){
+   $query =$pdo->prepare("INSERT INTO plante (nom , categorie , prix , stock , seuil_alerte ,image_plant ) values(?, ? ,  ? , ? , ? ,?) ");
+   $query->execute([$nom, $categorie , $prix , $stock , $seuil_alerte , $image_plant]);
+}

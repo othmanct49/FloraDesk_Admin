@@ -39,10 +39,10 @@ $categories =getAllcategorie($pdo);
     </dl>
 
     <!-- Bouton ajouter -->
-    <button type="button" id="btn-add-plant" class="btn btn-primary w-full lg:w-auto">
+    <a  href ="ajouter.php" type="button" id="btn-add-plant"  class="btn btn-primary w-full lg:w-auto">
       <i class="ti ti-plus" aria-hidden="true"></i>
       Nouvelle plante
-    </button>
+</a>
   </header>
     <main id="inventaire" class="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-8 md:px-6">
 
@@ -52,13 +52,16 @@ $categories =getAllcategorie($pdo);
 
       <!-- ========== RECHERCHE ========== -->
       
-      <div id="search-box">
-        <label class="flex min-h-10 items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
+      <div id="search-box" class="flex gap-7">
+        <label class=" flex min-h-10 w-[80%] items-center gap-2 rounded-lg border border-line-strong bg-white px-3 focus-within:border-leaf-700 focus-within:ring-3 focus-within:ring-leaf-700/45">
           <span class="sr-only">Rechercher une plante</span>
           <i class="ti ti-search text-ink-muted" aria-hidden="true"></i>
           <input type="search" name="search" <?php if ( $_GET["search"] ) { echo 'value="' . $_GET["search"] .'"';} ?> " id="search-input" placeholder="Nom commun ou scientifique (Mentha…)" autocomplete="off"
                  class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-muted">
         </label>
+         <button  id="btn-add-plant" class="btn btn-primary w-full lg:w-auto">
+     Search
+    </button>
       </div>
 
 
@@ -86,7 +89,7 @@ $categories =getAllcategorie($pdo);
     </div>
     
     
-    <button> submit</button>
+   
 </form>
 
     <!-- ========== INVENTAIRE ========== -->
