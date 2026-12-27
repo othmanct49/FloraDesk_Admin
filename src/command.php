@@ -12,3 +12,12 @@ function getAllComand ($pdo){
      $commande = $query->fetchAll();
      return $commande;
 }
+function detailscmd ($pdo , $id){
+    $sql="SELECT p.nom , pc.quantite , pc.prix_unitaire , (pc.quantite* pc.prix_unitaire) as sous_totaux  , c.*
+    from planet p join plante_commande pc 
+    on p.id = pc.plante_id join commande cmd on cmd.id = pc.commande_id join client c on c.id = cmd.client_id 
+     where pc.commande_id = ?";
+    $query = $pdo->prepare($sql);
+    $query->excute($id);
+    $commande = $query->fetchAll();
+}
