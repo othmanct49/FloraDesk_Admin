@@ -167,9 +167,12 @@ $categories =getAllcategorie($pdo);
           <i class="ti ti-edit" aria-hidden="true"></i>
         </button>
         </form>
-        <button type="button" class="btn-icon btn-icon-danger" data-action="delete" data-id="1" aria-label="Supprimer Menthe Poivrée">
+          <form method="POST" action="delete.php" onsubmit="return confirm('Supprimer cette plante ?')">
+              <input value="<?= htmlspecialchars($plant["id"])?>" hidden name="iddelet" >
+        <button  class="btn-icon btn-icon-danger" data-action="delete" data-id="1" aria-label="Supprimer Menthe Poivrée">
           <i class="ti ti-trash" aria-hidden="true"></i>
         </button>
+        </form>
       </div>
     </div>
 

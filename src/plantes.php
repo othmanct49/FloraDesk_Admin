@@ -39,3 +39,8 @@ function modifier ($pdo , $nom , $categorie ,  $prix , $stock , $seuil_alerte , 
      $query =$pdo->prepare($sql);
      $query->execute([$nom , $categorie ,  $prix , $stock , $seuil_alerte , $image_plant , $id]);
 }
+function deletePlante($pdo , $id){
+    $sql = "DELETE FROM plante WHERE id = ? ";
+    $query = $pdo->prepare($sql);
+    $query->execute([$id]);
+}
