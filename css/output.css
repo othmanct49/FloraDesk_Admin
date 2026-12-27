@@ -594,6 +594,9 @@
   .py-1 {
     padding-block: var(--spacing);
   }
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
   .py-2 {
     padding-block: calc(var(--spacing) * 2);
   }
@@ -635,6 +638,12 @@
   }
   .text-center {
     text-align: center;
+  }
+  .text-left {
+    text-align: left;
+  }
+  .text-right {
+    text-align: right;
   }
   .font-serif {
     font-family: var(--font-serif);
@@ -881,6 +890,9 @@
     }
     .hover\:bg-leaf-800:hover {
       background-color: var(--color-leaf-800);
+    }
+    .hover\:text-leaf-50:hover {
+      color: var(--color-leaf-50);
     }
   }
   .focus\:not-sr-only:focus {
