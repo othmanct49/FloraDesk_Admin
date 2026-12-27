@@ -1,8 +1,10 @@
 <?php 
+session_start();
 require 'config.php'; 
 require 'src/plantes.php';
 require 'includes/header.php';
 require 'src/categories.php';
+
 
 $plantes =getAllPlantes($pdo , $_GET["category"] ?? "" , $_GET["search"] ?? "" );
 $categories =getAllcategorie($pdo);
@@ -93,6 +95,13 @@ $categories =getAllcategorie($pdo);
 </form>
 
     <!-- ========== INVENTAIRE ========== -->
+<?php if (isset($_SESSION['message'])): ?>
+    <p class=" mb-4 flex items-center gap-2 rounded-lg border border-leaf-300 bg-leaf-50 px-4 py-3 text-sm font-medium text-leaf-800">
+        <i class="ti ti-circle-check text-lg text-leaf-700" aria-hidden="true"></i>
+        <?= htmlspecialchars($_SESSION['message']) ?>
+    </p>
+    <?php unset($_SESSION['message']); ?>
+<?php endif; ?>
     <section aria-labelledby="inventory-title">
 
       <!-- Titre + compteur -->
@@ -101,6 +110,7 @@ $categories =getAllcategorie($pdo);
       </div>
 
       <!-- Grille -->
+       
       <ul id="plant-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <?php foreach($plantes as $plant): ?> 
             <?php 

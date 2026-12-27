@@ -9,7 +9,7 @@ $categories =getAllcategorie($pdo);
 
 ?>
 <?php 
-require 'includes/header.php';
+
     if ( $_SERVER['REQUEST_METHOD'] === 'POST' ){
         $name = trim($_POST["name"]);
        $categorie = trim($_POST["category"]);
@@ -32,9 +32,15 @@ require 'includes/header.php';
      $errors = validerPlante($checker);
        if (count($errors) === 0){
        ajoutPlantes($pdo , $name , $categorie ,  $prix , $stock , $seuil_alerte ,$image );
+       $_SESSION['message'] = "Plante ajoutée avec succès.";
+       header('Location: index.php');
+       exit ;
        }
+      
     
-    }?>
+    }
+     require 'includes/header.php';
+     ?>
 
 
  <form id="plant-form" method="POST" action="ajouter.php" novalidate class="flex flex-col gap-3 px-10 py-20 gap-10 w-[40%] ">
