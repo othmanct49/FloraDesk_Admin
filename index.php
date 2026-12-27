@@ -102,6 +102,13 @@ $categories =getAllcategorie($pdo);
     </p>
     <?php unset($_SESSION['message']); ?>
 <?php endif; ?>
+<?php if (isset ($_SESSION['messageDELET'])):?>
+        <p class="animate-disparaitre mb-4 flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+        <i class="ti ti-alert-circle text-lg text-red-700" aria-hidden="true"></i>
+        <?= htmlspecialchars($_SESSION['messageDELET']) ?>
+</p>
+     <?php unset($_SESSION['messageDELET']); ?>
+<?php endif; ?>
     <section aria-labelledby="inventory-title">
 
       <!-- Titre + compteur -->

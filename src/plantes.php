@@ -40,7 +40,12 @@ function modifier ($pdo , $nom , $categorie ,  $prix , $stock , $seuil_alerte , 
      $query->execute([$nom , $categorie ,  $prix , $stock , $seuil_alerte , $image_plant , $id]);
 }
 function deletePlante($pdo , $id){
+    try {
     $sql = "DELETE FROM plante WHERE id = ? ";
     $query = $pdo->prepare($sql);
     $query->execute([$id]);
+    return true;}
+    catch(PDOException $e){
+        return false;
+    }
 }
