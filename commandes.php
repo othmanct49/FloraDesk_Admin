@@ -24,7 +24,7 @@ $commande = getAllComand($pdo)
             <td class="px-4 py-3 tabular-nums text-ink-soft"> <?= htmlspecialchars($cmd['date_commande']) ?> </td>
             <td class="px-4 py-3"> <?= htmlspecialchars($cmd['status_commande']) ?> </td>
             <td >  <?= htmlspecialchars($cmd['total']) ?> </td>
-          <td class="inline-flex items-center gap-1 text-leaf-700 hover:underline" > <a href="commandedetails.php?id=<?= htmlspecialchars($cmd['id']) ?>&total=<?= htmlspecialchars($cmd['total']) ?>">Détail</a> </td>
+          <td class="inline-flex items-center gap-1 text-leaf-700 hover:underline" > <a href="commandedetails.php?id=<?= htmlspecialchars($cmd['id']) ?>">Détail</a> </td>
         </tr>
         <?php endforeach; ?>
         </tbody>

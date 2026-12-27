@@ -4,6 +4,8 @@ require 'config.php';
 require 'src/plantes.php';
 require 'includes/header.php';
 require 'src/categories.php';
+require 'src/kpis';
+$Especes = Especes($pdo);
 
 
 $plantes =getAllPlantes($pdo , $_GET["category"] ?? "" , $_GET["search"] ?? "" );
@@ -25,7 +27,7 @@ $categories =getAllcategorie($pdo);
       
       <div class="flex flex-col-reverse">
         <dt class="text-xs text-ink-soft">Espèces</dt>
-        <dd id="kpi-references" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">....</dd>
+        <dd id="kpi-references" class="font-serif text-[1.375rem] leading-tight tabular-nums lg:text-[1.625rem]">$Especes</dd>
       </div>
       <div class="flex flex-col-reverse">
         <dt class="text-xs text-ink-soft">Unités en stock</dt>
