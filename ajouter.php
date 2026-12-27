@@ -4,24 +4,35 @@ session_start();
 require'config.php' ;
 require 'src/categories.php';
 require 'src/plantes.php';
+require 'validation.php';
 $categories =getAllcategorie($pdo);
 
 ?>
 <?php 
 require 'includes/header.php';
-    if ( $_SERVER['REQUEST_METHOD'] === 'POST' AND $_POST["name"] AND $_POST["category"] AND $_POST["stock"] AND $_POST["price"]){
-
-        $name = $_POST["name"];
-       $categorie = $_POST["category"];
-       $stock = $_POST["stock"];
-       $prix = $_POST["price"];
-       $seuil_alerte = $_POST["seuil_alerte"];
+    if ( $_SERVER['REQUEST_METHOD'] === 'POST' ){
+        $name = trim($_POST["name"]);
+       $categorie = trim($_POST["category"]);
+       $stock = trim($_POST["stock"]);
+       $prix = trim( $_POST["price"]);
+       $seuil_alerte = trim($_POST["seuil_alerte"]);
        if ($_POST["image"] === ""){
         $image = "https://placehold.co/600x450/eaf3de/3b6d11/png?text=Aucune+image";
        } else {
-        $image = $_POST["image"];
+        $image = trim($_POST["image"]);
        }
+      $checker = [
+        'nom' =>   $name ,
+        'categorei' => $categorie ,
+        "stock" => $stock,
+        "prix" => $prix ,
+        "seuil" => $seuil_alerte ,
+        "image" =>  $image ,
+      ];
+     $errors = validerPlante($checker);
+       if (count($errors) === 0){
        ajoutPlantes($pdo , $name , $categorie ,  $prix , $stock , $seuil_alerte ,$image );
+       }
     
     }?>
 
@@ -38,7 +49,7 @@ require 'includes/header.php';
       <div class="form-field flex flex-col gap-1">
         <label for="plant-name" class="form-label">Nom commun <span class="text-danger" aria-hidden="true">*</span></label>
         <input type="text" id="plant-name" name="name" required aria-describedby="plant-name-error" placeholder="Romarin" class="form-input">
-        <p id="plant-name-error" class="form-error"></p>
+        <p id="plant-name-error" class="form-error"><?=$errors["nom"] ?? "" ?></p>
       </div>
 
       <!-- category -->
@@ -50,7 +61,7 @@ require 'includes/header.php';
           <option value="<?= htmlspecialchars($categorie["id"]) ?>"><?= htmlspecialchars($categorie['nom_de_categorie'])?></option>
           <?php endforeach ;?>
         </select>
-        <p id="plant-category-error" class="form-error"></p>
+        <p id="plant-category-error" class="form-error"><?=$errors["categorei"] ?? "" ?> </p>
       </div>
 
 
@@ -60,19 +71,20 @@ require 'includes/header.php';
         <div class="form-field flex flex-col gap-1">
           <label for="plant-qty" class="form-label">Stocke <span class="text-danger" aria-hidden="true">*</span></label>
           <input type="text" inputmode="numeric" id="plant-qty" name="stock" required aria-describedby="plant-qty-error" placeholder="20" class="form-input">
-          <p id="plant-qty-error" class="form-error"></p>
+          <p id="plant-qty-error" class="form-error"><?=$errors["stock"] ?? "" ?></p>
         </div>
 
         <!-- price -->
         <div class="form-field flex flex-col gap-1">
           <label for="plant-price" class="form-label">Prix unitaire (DH) <span class="text-danger" aria-hidden="true">*</span></label>
           <input type="text" inputmode="decimal" id="plant-price" name="price" required aria-describedby="plant-price-error" placeholder="35.50" class="form-input">
-          <p id="plant-price-error" class="form-error"></p>
+          <p id="plant-price-error" class="form-error"><?= $errors["prix"] ?? "" ?></p>
         </div> 
+        <!-- seuil alerte -->
          <div class="form-field flex flex-col gap-1">
           <label for="plant-price" class="form-label">seuil alerte <span class="text-danger" aria-hidden="true">*</span></label>
           <input type="text" inputmode="decimal" id="plant-price" name="seuil_alerte" required aria-describedby="plant-price-error" placeholder="5" class="form-input">
-          <p id="plant-price-error" class="form-error"></p>
+          <p id="plant-price-error" class="form-error"><?= $errors["seuil"] ?? "" ?></p>
         </div>
       </div>
 
@@ -80,7 +92,7 @@ require 'includes/header.php';
       <div class="form-field flex flex-col gap-1">
         <label for="plant-image" class="form-label">URL de l'image <span class="text-ink-muted">(optionnel)</span></label>
         <input type="url" id="plant-image" name="image" aria-describedby="plant-image-error" placeholder="https://exemple.com/romarin.jpg" class="form-input">
-        <p id="plant-image-error" class="form-error"></p>
+        <p id="plant-image-error" class="form-error"><?=$errors["image"] ?? "" ?></p>
       </div>
 
       <p class="text-xs text-ink-muted"><span aria-hidden="true">*</span> Champs obligatoires</p>
@@ -97,6 +109,4 @@ require 'includes/header.php';
 
 
 <?php
-    function validation ( $name , $categorie ,  $prix , $stock , $seuil_alerte ,$image){
-        
-    }
+   
